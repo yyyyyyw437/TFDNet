@@ -42,6 +42,11 @@ parser.add_argument('--individual_factor', type=int, default=7, help='individual
 parser.add_argument('--kernel_num', type=int, default=4, help='Kernel number for MK mode')
 parser.add_argument('--mode', type=str, default='MK', help='mode in seasonal blcok [gate,low_rank]')
 parser.add_argument('--n_fft',nargs='+',type=int,default = [8,16,32], help='FFT length')
+parser.add_argument('--adaptive_nfft', type=int, default=0, help='select STFT windows from training data')
+parser.add_argument('--adaptive_nfft_min', type=int, default=8, help='minimum adaptive n_fft')
+parser.add_argument('--adaptive_nfft_max', type=int, default=0, help='maximum adaptive n_fft; 0 uses seq_len // 2')
+parser.add_argument('--adaptive_nfft_min_period', type=int, default=4, help='minimum spectral period in steps')
+parser.add_argument('--adaptive_nfft_min_frames', type=int, default=4, help='minimum STFT frame count')
 # Tri-band pooled TFDNet. The original TFDNet path is unchanged.
 parser.add_argument('--tri_low_kernel', type=int, default=25,
                     help='moving-average kernel for the low-frequency band')

@@ -3,6 +3,7 @@ from exp.exp_basic import Exp_Basic
 from models import Informer, Autoformer, Transformer, DLinear, TFDNet, TFDNetTriPool
 from utils.tools import EarlyStopping, adjust_learning_rate, visual, test_params_flop
 from utils.distillation import TFDNetDistillLoss
+from utils.adaptive_nfft import save_selection, select_adaptive_nfft
 from torch.optim import lr_scheduler
 from utils.metrics import metric
 import numpy as np
@@ -177,9 +178,27 @@ class Exp_Main(Exp_Basic):
         vali_data, vali_loader = self._get_data(flag='val')
         test_data, test_loader = self._get_data(flag='test')
 
+        if int(getattr(self.args, 'adaptive_nfft', 0)):
+            selected_nfft = select_adaptive_nfft(
+                train_data.data_x,
+                seq_len=int(self.args.seq_len),
+                min_period=int(self.args.adaptive_nfft_min_period),
+                min_nfft=int(self.args.adaptive_nfft_min),
+                max_nfft=int(self.args.adaptive_nfft_max),
+                min_frames=int(self.args.adaptive_nfft_min_frames),
+            )
+            self.args.n_fft = selected_nfft['n_fft']
+            self.model = self._build_model().to(self.device)
+            print('Adaptive n_fft selection: {}'.format(selected_nfft))
+
         path = os.path.join(self.args.checkpoints, setting)
         if not os.path.exists(path):
             os.makedirs(path)
+        if int(getattr(self.args, 'adaptive_nfft', 0)):
+            save_selection(
+                os.path.join(path, 'adaptive_nfft.json'),
+                selected_nfft,
+            )
 
         time_now = time.time()
 
